@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Air Burners Job Time Calculator</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --dark: #111827;
+      --accent: #f59e0b;
+      --accent-soft: #fff7e6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+    }
+
+    .subtext {
+      color: var(--muted);
+      max-width: 760px;
+      margin-bottom: 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+
+    .desc {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .machine-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .machine-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .machine-btn:hover { border-color: #9ca3af; }
+
+    .machine-btn.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 16px;
+    }
+
+    .slider-wrap {
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .value {
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    .stats {
+      display: grid;
+      gap: 14px;
+    }
+
+    .stat {
+      background: #f3f4f6;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--dark);
+    }
+
+    .stat-value.medium {
+      font-size: 28px;
+    }
+
+    .note {
+      margin-top: 20px;
+      background: var(--accent-soft);
+      border: 1px solid #f7d794;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 14px;
+      color: #7c5a10;
+    }
+
+    .machine-note {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .machine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .wrap { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .machine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      h1 { font-size: 26px; }
+      .stat-value { font-size: 28px; }
+      .stat-value.medium { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Air Burners Job Time Calculator</h1>
+    <p class="subtext">
+      Estimate how many hours and days a job may take using different Air Burners machines. Toggle through each machine and adjust the throughput rate within its published range.
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Project Inputs</h2>
+        <div class="desc">Choose a machine, enter the job size, and adjust your operating assumptions.</div>
+
+        <div class="machine-grid" id="machineButtons"></div>
+
+        <div class="form-grid">
+          <div>
+            <label for="jobSize" id="jobSizeLabel">Job size (tons)</label>
+            <input id="jobSize" type="number" min="0" value="100" />
+          </div>
+          <div>
+            <label for="machineCount">Number of machines</label>
+            <input id="machineCount" type="number" min="1" value="1" />
+          </div>
+          <div>
+            <label for="hoursPerDay">Hours worked per day</label>
+            <input id="hoursPerDay" type="number" min="1" value="8" />
+          </div>
+          <div>
+            <label for="disposalCost">Disposal cost per ton (optional)</label>
+            <input id="disposalCost" type="number" min="0" value="45" />
+          </div>
+        </div>
+
+        <div class="slider-wrap">
+          <div class="slider-top">
+            <div>
+              <div><strong>Production rate</strong></div>
+              <div class="small" id="sliderRangeText"></div>
+            </div>
+            <div class="value" id="sliderValueText"></div>
+          </div>
+          <input id="rateSlider" type="range" min="5" max="9" step="0.5" value="7" />
+        </div>
+
+        <div class="machine-note" id="machineNote"></div>
+      </div>
+
+      <div class="stats">
+        <div class="card">
+          <h2>Time Estimate</h2>
+          <div class="stat">
+            <div class="stat-label">Selected machine</div>
+            <div class="stat-value medium" id="selectedMachine"></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Combined throughput</div>
+            <div class="stat-value medium" id="combinedRate"></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Hours to complete job</div>
+            <div class="stat-value" id="hoursResult"></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Work days to complete job</div>
+            <div class="stat-value" id="daysResult"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Cost Context</h2>
+          <div class="desc">Simple framing value for avoided disposal cost.</div>
+          <div class="stat">
+            <div class="stat-label">Estimated disposal value</div>
+            <div class="stat-value medium" id="costResult"></div>
+          </div>
+          <div class="small" id="costNote"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      These are planning estimates. Actual throughput depends on material type, moisture, operator pace, and loading method.
+    </div>
+  </div>
+
+  <script>
+    const machines = [
+      {
+        id: 'burnboss',
+        name: 'BurnBoss',
+        unitType: 'cubicYards',
+        unitLabel: 'cubic yards/hr',
+        minRate: 5,
+        maxRate: 10,
+        defaultRate: 7.5,
+        defaultJobSize: 200,
+        note: 'Published throughput: 5–10 cubic yards per hour.'
+      },
+      {
+        id: 's116',
+        name: 'S116',
+        unitType: 'tons',
+        unitLabel: 'tons/hr',
+        minRate: 2,
+        maxRate: 4,
+        defaultRate: 3,
+        defaultJobSize: 100,
+        note: 'Published throughput: 2–4 tons per hour.'
+      },
+      {
+        id: 's119',
+        name: 'S119',
+        unitType: 'tons',
+        unitLabel: 'tons/hr',
+        minRate: 3,
+        maxRate: 5,
+        defaultRate: 4,
+        defaultJobSize: 100,
+        note: 'Published throughput: 3–5 tons per hour.'
+      },
+      {
+        id: 's116r',
+        name: 'S116R',
+        unitType: 'tons',
+        unitLabel: 'tons/hr',
+        minRate: 2,
+        maxRate: 4,
+        defaultRate: 3,
+        defaultJobSize: 100,
+        note: 'Published throughput: 2–4 tons per hour.'
+      },
+      {
+        id: 's119r',
+        name: 'S119R',
+        unitType: 'tons',
+        unitLabel: 'tons/hr',
+        minRate: 3,
+        maxRate: 5,
+        defaultRate: 4,
+        defaultJobSize: 100,
+        note: 'Published throughput: 3–5 tons per hour.'
+      },
+      {
+        id: 's223',
+        name: 'S223',
+        unitType: 'tons',
+        unitLabel: 'tons/hr',
+        minRate: 5,
+        maxRate: 9,
+        defaultRate: 7,
+        defaultJobSize: 100,
+        note: 'Published throughput: 5–9 tons per hour.'
+      },
+      {
+        id: 's220',
+        name: 'S220',
+        unitType: 'tons',
+        unitLabel: 'tons/hr',
+        minRate: 7,
+        maxRate: 9,
+        defaultRate: 8,
+        defaultJobSize: 100,
+        note: 'Published throughput: 7–9 tons per hour.'
+      },
+      {
+        id: 's330',
+        name: 'S330',
+        unitType: 'tons',
+        unitLabel: 'tons/hr',
+        minRate: 9,
+        maxRate: 13,
+        defaultRate: 11,
+        defaultJobSize: 100,
+        note: 'Published throughput: 9–13 tons per hour.'
+      }
+    ];
+
+    let selectedMachineId = 's223';
+
+    const machineButtons = document.getElementById('machineButtons');
+    const jobSizeInput = document.getElementById('jobSize');
+    const jobSizeLabel = document.getElementById('jobSizeLabel');
+    const machineCountInput = document.getElementById('machineCount');
+    const hoursPerDayInput = document.getElementById('hoursPerDay');
+    const disposalCostInput = document.getElementById('disposalCost');
+    const rateSlider = document.getElementById('rateSlider');
+    const sliderRangeText = document.getElementById('sliderRangeText');
+    const sliderValueText = document.getElementById('sliderValueText');
+    const machineNote = document.getElementById('machineNote');
+    const selectedMachine = document.getElementById('selectedMachine');
+    const combinedRate = document.getElementById('combinedRate');
+    const hoursResult = document.getElementById('hoursResult');
+    const daysResult = document.getElementById('daysResult');
+    const costResult = document.getElementById('costResult');
+    const costNote = document.getElementById('costNote');
+
+    function formatNumber(value, digits = 2) {
+      if (!isFinite(value)) return '0';
+      return new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: digits
+      }).format(value);
+    }
+
+    function formatCurrency(value) {
+      if (!isFinite(value)) return '$0';
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(value);
+    }
+
+    function getMachine() {
+      return machines.find(m => m.id === selectedMachineId) || machines[0];
+    }
+
+    function renderButtons() {
+      machineButtons.innerHTML = '';
+      machines.forEach(machine => {
+        const btn = document.createElement('button');
+        btn.className = 'machine-btn' + (machine.id === selectedMachineId ? ' active' : '');
+        btn.textContent = machine.name;
+        btn.addEventListener('click', () => {
+          selectedMachineId = machine.id;
+          syncMachineUI();
+          renderButtons();
+          calculate();
+        });
+        machineButtons.appendChild(btn);
+      });
+    }
+
+    function syncMachineUI() {
+      const machine = getMachine();
+      jobSizeLabel.textContent = machine.unitType === 'tons' ? 'Job size (tons)' : 'Job size (cubic yards)';
+      jobSizeInput.value = machine.defaultJobSize;
+      rateSlider.min = machine.minRate;
+      rateSlider.max = machine.maxRate;
+      rateSlider.step = 0.5;
+      rateSlider.value = machine.defaultRate;
+      sliderRangeText.textContent = `${machine.minRate} to ${machine.maxRate} ${machine.unitLabel}`;
+      sliderValueText.textContent = `Using ${machine.defaultRate} ${machine.unitLabel}`;
+      machineNote.textContent = machine.note;
+    }
+
+    function calculate() {
+      const machine = getMachine();
+      const jobSize = Number(jobSizeInput.value) || 0;
+      const machineCount = Math.max(1, Number(machineCountInput.value) || 1);
+      const hoursPerDay = Math.max(1, Number(hoursPerDayInput.value) || 1);
+      const disposalCost = Number(disposalCostInput.value) || 0;
+      const rate = Number(rateSlider.value) || machine.defaultRate;
+
+      const totalRate = rate * machineCount;
+      const totalHours = jobSize > 0 ? jobSize / totalRate : 0;
+      const totalDays = totalHours / hoursPerDay;
+
+      selectedMachine.textContent = machine.name;
+      combinedRate.textContent = `${formatNumber(totalRate)} ${machine.unitLabel}`;
+      hoursResult.textContent = formatNumber(totalHours);
+      daysResult.textContent = formatNumber(totalDays);
+      sliderValueText.textContent = `Using ${formatNumber(rate, 1)} ${machine.unitLabel}`;
+
+      if (machine.unitType === 'tons') {
+        const estimatedValue = jobSize * disposalCost;
+        costResult.textContent = formatCurrency(estimatedValue);
+        costNote.textContent = 'This is a simple benchmark based on disposal cost per ton, not a full operating-cost model.';
+      } else {
+        costResult.textContent = '—';
+        costNote.textContent = 'BurnBoss is shown in cubic yards per hour. Add a material conversion factor later if you want a dollar estimate.';
+      }
+    }
+
+    rateSlider.addEventListener('input', calculate);
+    jobSizeInput.addEventListener('input', calculate);
+    machineCountInput.addEventListener('input', calculate);
+    hoursPerDayInput.addEventListener('input', calculate);
+    disposalCostInput.addEventListener('input', calculate);
+
+    renderButtons();
+    syncMachineUI();
+    calculate();
+  </script>
+</body>
+</html>
